@@ -1,0 +1,55 @@
+/* One look for every docs build made with the kit: jamfox.com's fonts and colours, in Starlight's
+   own variables. The fonts are this package's files, which the build bundles, so that a page loads
+   nothing from another origin. Each face covers the Latin range its file holds. */
+
+@font-face {
+  font-family: "Barlow";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/Barlow-Regular.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Barlow";
+  font-weight: 600;
+  font-display: swap;
+  src: url("./fonts/Barlow-SemiBold.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Chakra Petch";
+  font-weight: 600;
+  font-display: swap;
+  src: url("./fonts/ChakraPetch-SemiBold.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --sl-font: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* The dark scheme, which is Starlight's default. */
+  --sl-color-accent-low: #0b2e22;
+  --sl-color-accent: #3fcf9a;
+  --sl-color-accent-high: #b9f2d6;
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: #c9f5df;
+  --sl-color-accent: #0a7650;
+  --sl-color-accent-high: #08321f;
+}
+
+/* Chakra Petch, the wordmark's, for the title and headings, as on jamfox.com. */
+.site-title,
+h1#_top,
+.sl-markdown-content :is(h2, h3, h4) {
+  font-family: "Chakra Petch", var(--sl-font);
+  font-weight: 600;
+}
