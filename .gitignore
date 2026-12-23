@@ -1,0 +1,3 @@
+/node_modules/
+# What Astro writes when the tests build their projects, and its types and caches.
+/.astro/

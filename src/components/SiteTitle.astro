@@ -1,0 +1,30 @@
+---
+// Starlight's site title, with the version menu after it, on a versioned build only (index.ts):
+// an element naming the build's product and version, which the docs host's script fills with a
+// menu of every version, and the script itself, loaded from the docs host at the one address it
+// serves it at for every build, rather than carried by the build, so that the menu can change
+// without any build changing. The element holds the version until the script replaces it, and
+// keeps it if the script cannot load.
+import Default from "@astrojs/starlight/components/SiteTitle.astro";
+import build from "virtual:jamfox-docs-kit/build";
+
+const menu = build.menu;
+---
+
+<Default />
+{menu && (
+  <>
+    <span data-jamfox-versions data-product={menu.product} data-version={menu.version}>
+      {menu.version}
+    </span>
+    <script is:inline type="module" src="/_docs/menu.js" />
+  </>
+)}
+
+<style is:global>
+  .title-wrapper > [data-jamfox-versions] {
+    align-self: center;
+    margin-inline-start: 0.75rem;
+    font-size: var(--sl-text-sm);
+  }
+</style>

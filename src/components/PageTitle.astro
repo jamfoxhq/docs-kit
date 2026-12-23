@@ -1,0 +1,26 @@
+---
+// Starlight's page title, with a link to the page's `.md` twin under it, which middleware.ts names
+// in the head.
+import Default from "@astrojs/starlight/components/PageTitle.astro";
+
+const twin = Astro.locals.starlightRoute.head.find(
+  ({ tag, attrs }) =>
+    tag === "link" && attrs?.rel === "alternate" && attrs?.type === "text/markdown",
+)?.attrs?.href;
+---
+
+<Default />
+{twin && (
+  <p class="jamfox-twin">
+    <a href={String(twin)} type="text/markdown">
+      This page as Markdown
+    </a>
+  </p>
+)}
+
+<style>
+  .jamfox-twin {
+    margin-top: 0.5rem;
+    font-size: var(--sl-text-sm);
+  }
+</style>
