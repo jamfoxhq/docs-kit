@@ -309,8 +309,14 @@ export function llms(
     }
     out.push("");
   }
+  // Named by the build's title, so that the line still says what it holds where this llms.txt is
+  // read as part of a bigger one, beside other builds' sections.
   out.push("## Optional", "");
-  out.push(`- [Every page](${address("/llms-full.txt")}): every page above, in one file`, "");
+  out.push(
+    `- [Every page of ${label(build.title)}](${address("/llms-full.txt")}): each page's ` +
+      "Markdown, in one file",
+    "",
+  );
   return out.join("\n");
 }
 
