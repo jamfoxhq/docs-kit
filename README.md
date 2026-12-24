@@ -8,9 +8,12 @@ pages carry the docs' version menu.
 
 ## Adding it to a Starlight project
 
-List the kit, by its tag, and the versions of Astro and Starlight it is made for. Each release of
-the kit names the exact versions it is made for as peer dependencies, so a project moves to new ones
-by moving to a release of the kit that names them.
+List the kit, by its tag, and the versions of Astro and Starlight it is made for. The kit is
+installed from this repository by a release tag, as below, and is not published to npm: any
+package named `jamfox-docs-kit` on the npm registry is not this one. The kit's `package.json` is
+marked `private`, so that it is never published by mistake. Each release of the kit names the exact
+versions it is made for as peer dependencies, so a project moves to new ones by moving to a release
+of the kit that names them.
 
 ```json
 "dependencies": {
