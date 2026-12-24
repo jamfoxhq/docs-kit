@@ -20,8 +20,8 @@ pull request descriptions may all be read by anyone, with nothing else to go on.
   whether or not you can see it. This includes issue and pull request numbers from anywhere but this
   repository.
 - Don't describe how Jamfox is built, hosted, deployed or run: no infrastructure, services, hosts,
-  accounts, internal tools, processes, people or plans. What a game sees of the platform, as the SDK
-  documents it, is fine.
+  accounts, internal tools, processes, people or plans. What a build must carry for docs.jamfox.com
+  to serve it, as this repository's README documents it, is fine.
 - Don't carry over context from conversations, tickets or earlier sessions. When a change needs a
   reason, give one a reader of this repository can check from its contents.
 - When you're unsure whether something is public, leave it out.
