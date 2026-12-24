@@ -77,6 +77,7 @@ export function idsOf(sidebar: Group[]): string[] {
 interface Node {
   type: string;
   url?: string;
+  alt?: string | null;
   value?: string;
   depth?: number;
   children?: Node[];
@@ -142,9 +143,12 @@ export function problems(page: Page, known: Known): string[] {
       const url = node.url;
       if (elsewhere(url) || url.startsWith("data:")) return;
       if (!fromRoot(url)) {
+        // Where the image would go: public/img/, under its own file's name.
+        const name = url.split(/[?#]/)[0].split("/").pop() || "image.png";
         found.push(
-          `${line}: the image "${url}" is relative to the page, which its twin cannot name; put ` +
-            "it in public/ and write its address from the build's root",
+          `${line}: the image "${url}" is relative to the page, which its twin cannot name; ` +
+            `move it to public/img/${name} and write ![${node.alt ?? ""}](/img/${name}), its ` +
+            "address from the build's root",
         );
       } else if (!known.files.has(url.split("#")[0])) {
         found.push(`${line}: the image "${url}" is no file in public/`);
