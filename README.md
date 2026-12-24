@@ -106,7 +106,8 @@ at: the kit puts the base in front of its links and images.
   address on `site`, and a link to another page goes to that page's twin. Nothing else changes.
 - **`llms.txt`**, as [llmstxt.org](https://llmstxt.org/) lays one out: the title, the description,
   a section for each top-level sidebar group listing each page's twin with its description, and
-  `llms-full.txt` under `## Optional`.
+  `llms-full.txt` under `## Optional`, as `Every page of <title>`, so that the line still says
+  which build it holds when the file is read inside a bigger one.
 - **`llms-full.txt`**: every twin, in the sidebar's order, in one file.
 - **On a version of a product**, on every page after the site title, the version menu's element and
   the tag of its script, which docs.jamfox.com serves at `/_docs/menu.js`:

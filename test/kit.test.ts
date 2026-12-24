@@ -305,7 +305,7 @@ describe("a version of a product, built with --base /rust/v0.2.0", () => {
         "",
         "## Optional",
         "",
-        `- [Every page](${origin}${BASE}/llms-full.txt): every page above, in one file`,
+        `- [Every page of A reference](${origin}${BASE}/llms-full.txt): each page's Markdown, in one file`,
         "",
       ].join("\n"),
     );
