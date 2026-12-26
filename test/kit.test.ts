@@ -39,6 +39,8 @@ const MENU_SCRIPT = '<script type="module" src="/_docs/menu.js"></script>';
 const PATIENCE_MS = 30_000;
 // Where a build that must fail is said to be served; nothing is.
 const NOWHERE = "http://127.0.0.1:1";
+// Where the fixture's pages write the build's own site, which a served build replaces by its origin.
+const SITE_HERE = "http://site.invalid";
 
 let work: string;
 let browser: Browser;
@@ -147,6 +149,10 @@ async function served(name: string, plugin: string, base?: string) {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const directory = project(name, plugin);
+  // The fixture writes the full addresses of other builds' pages on the site at SITE_HERE, since the
+  // site is only known now.
+  const links = join(directory, "src/content/docs/links.md");
+  writeFileSync(links, readFileSync(links, "utf8").replaceAll(SITE_HERE, origin));
   const built = build(directory, origin, base);
   assert.equal(built.status, 0, built.said);
   dist = join(directory, "dist");
@@ -258,8 +264,9 @@ describe("a version of a product, built with --base /rust/v0.2.0", () => {
 
   test("a twin rewrites each destination where it is written, and nothing else", async () => {
     const at = `${origin}${BASE}`;
+    const [within] = (await build.read(`${BASE}/links.md`)).split("\n## Other builds\n");
     assert.equal(
-      await build.read(`${BASE}/links.md`),
+      within,
       [
         "# Links",
         "",
@@ -278,6 +285,50 @@ describe("a version of a product, built with --base /rust/v0.2.0", () => {
     // Each address the twin gives is one the build serves.
     assert.equal((await fetch(`${at}/files/a%28b%29.txt`)).status, 200);
     assert.equal((await fetch(`${at}/img/flow.png`)).status, 200);
+  });
+
+  test("a twin links a page of another build on the site to that page's twin, and its HTML does not", async () => {
+    const [, others] = (await build.read(`${BASE}/links.md`)).split("\n## Other builds\n");
+    // A build's root, the site's, a product's or a version's, has its twin at index.md within it;
+    // any other page at its address with .md for its last slash. A file, an address with a query,
+    // the bare site, an autolink and another host's page are left as they are.
+    assert.equal(
+      others,
+      [
+        "",
+        `On the build's site, in other builds: a [guide page](${origin}/concepts/state.md), a`,
+        `[section of one](${origin}/concepts/limits.md#store-and-state), the`,
+        `[docs' root](${origin}/index.md), a [product's root](${origin}/client/index.md), a`,
+        `[version's root](${origin}/client/v1.0.0-rc.1/index.md), a`,
+        `[page of the current version](${origin}/client/values.md), a`,
+        `[page of a version](<${origin}/client/v0.2.0/values.md#maps>), and a`,
+        `[reference-style link][guide]. Left as they are: a [file](${origin}/client/llms.txt), a`,
+        `[declarations file](${origin}/client/v0.2.0/client.d.ts), an`,
+        `[address with a query](${origin}/client/?q=1), the [bare site](${origin}), an autolink`,
+        `<${origin}/client/>, and a`,
+        "[page on another host](https://docs.example/concepts/state/).",
+        "",
+        `[guide]: ${origin}/guides/testing.md "The guide's testing page"`,
+        "",
+      ].join("\n"),
+    );
+    // The page itself links the pages, as they are written.
+    const html = await build.read(`${BASE}/links/`);
+    for (const path of [
+      "/concepts/state/",
+      "/concepts/limits/#store-and-state",
+      "/",
+      "/client/",
+      "/client/v1.0.0-rc.1/",
+      "/client/values/",
+      "/client/v0.2.0/values/#maps",
+      "/guides/testing/",
+    ]) {
+      assert.ok(html.includes(`href="${origin}${path}"`), path);
+    }
+    assert.ok(
+      !html.includes(`${origin}/client/index.md`) && !html.includes(`${origin}/concepts/state.md`),
+    );
   });
 
   test("a reference page's code, tables, lists and HTML pass the rules and are its twin as written", async () => {

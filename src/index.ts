@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import type { StarlightPlugin } from "@astrojs/starlight/types";
 
 import { baseLinks } from "./base.ts";
-import type { Group, Where } from "./markdown.ts";
+import { VERSION, type Group, type Where } from "./markdown.ts";
 
 const here = (path: string) => new URL(path, import.meta.url).pathname;
 
@@ -34,11 +34,6 @@ export interface Options {
 
 // A product is one lowercase segment of an address, so that an address has one spelling.
 const PRODUCT = /^[a-z0-9][a-z0-9-]{0,62}$/;
-
-// A version is a release tag, a semantic version with or without its `v`: `v0.2.0`, `v1.0.0-rc.1`,
-// `v1.0.0+build.5`. It is the shape the docs host takes an address's second segment for a version
-// by; anything else there, `latest` or `timers`, it takes for a page. At most 128 characters.
-const VERSION = /^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
 export default function jamfoxDocs(options: Options = {}): StarlightPlugin {
   const product = options.product;
@@ -172,6 +167,7 @@ function located(product: string | undefined, astroBase: string): string | undef
     );
   }
   const version = decodeURIComponent(segments[1]);
+  // At most 128 characters.
   if (!VERSION.test(version) || version.length > 128) {
     throw new Error(
       `"${version}" is not a release tag, which a version of ${product} is named by, such as ` +

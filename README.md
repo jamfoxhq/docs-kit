@@ -89,7 +89,7 @@ as plain Markdown. The build fails, naming each problem's file and line, unless 
   (`[State](/concepts/state/)`, with a `#fragment` if needed), to a page that exists, to a file in
   `public/` (`[the schema](/files/schema.json)`), or to `/llms.txt` or `/llms-full.txt`; never by a
   relative address. A link to another build is its full address, `https://docs.jamfox.com/rust/...`,
-  left as written;
+  which the page keeps as written and its twin makes the twin's (below);
 - shows images from `public/`, by their address from the build's root (`![Flow](/img/flow.png)`
   for `public/img/flow.png`), never by one relative to the page (`./flow.png`, an image beside the
   page in `src/content/docs/`), which its twin could not name;
@@ -106,7 +106,14 @@ at: the kit puts the base in front of its links and images.
 - **Each page's twin**, at the address with `.md` for its last slash (`/concepts/state.md`, and
   `/index.md` for the front page): the title as a level 1 heading, then the page's Markdown with its
   front matter and HTML comments taken out. Every link and image within the build is made a full
-  address on `site`, and a link to another page goes to that page's twin. Nothing else changes.
+  address on `site`, and a link to another page goes to that page's twin. A link to a page of
+  another build on `site`, a full address whose path ends in a slash, goes to that page's twin too:
+  `https://docs.jamfox.com/concepts/limits/#store-and-state` is
+  `https://docs.jamfox.com/concepts/limits.md#store-and-state`, and a build's root, `/`, a product's
+  (`/rust/`) or a version's (`/rust/v0.2.0/`), is `index.md` within it, such as
+  `https://docs.jamfox.com/rust/index.md`. A path of one segment is taken for a product's root. Any
+  other full address, such as a file's (`https://docs.jamfox.com/rust/llms.txt`), one with a query,
+  an autolink or one on another host, is left as written. Nothing else changes.
 - **`llms.txt`**, as [llmstxt.org](https://llmstxt.org/) lays one out: the title, the description,
   a section for each top-level sidebar group listing each page's twin with its description, and
   `llms-full.txt` under `## Optional`, as `Every page of <title>`, so that the line still says
