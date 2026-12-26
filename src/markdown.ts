@@ -11,7 +11,8 @@
 // their address within the build, from the build's root: `/concepts/state/` in a build at the root,
 // `/timers/` in one built at `/rust/v0.2.0/`. So a page never names the version it is built at. The
 // build puts its base in front, in the HTML (base.ts) and in the twin (here). A link to another
-// build is a full address, left as it is.
+// build is a full address, left as it is in the HTML; in the twin, one to a page on the build's
+// site goes to that page's twin, as a link within the build does.
 
 import { fromMarkdown } from "mdast-util-from-markdown";
 
@@ -51,6 +52,11 @@ export interface Group {
 // a page.
 export const FILES = ["/llms.txt", "/llms-full.txt"];
 
+// A version is a release tag, a semantic version with or without its `v`: `v0.2.0`, `v1.0.0-rc.1`,
+// `v1.0.0+build.5`. It is the shape the docs host takes an address's second segment for a version
+// by; anything else there, `latest` or `timers`, it takes for a page.
+export const VERSION = /^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+
 function base(where: Where): string {
   return where.base.replace(/\/+$/, "");
 }
@@ -65,6 +71,24 @@ export function withBase(path: string, where: Where): string {
 // `/index.md` for the root.
 export function twinPath(id: string): string {
   return `/${id === "" ? "index" : id}.md`;
+}
+
+// The twin of a page of any build on the site, from the page's full address, or null for an
+// address that is not a page's: one on another host, or one whose path does not end in a slash,
+// such as a file's (`/rust/llms.txt`), or that has a query. A build's root, `/`, a product's
+// (`/rust/`) or a version's (`/rust/v0.2.0/`), has its twin at `index.md` within it; any other
+// page's twin is its address with `.md` for its last slash, as within a build. A path of one
+// segment is taken for a product's root, since the kit knows no other build's pages. The fragment
+// is kept: the twin has no anchors, but it still names the section.
+export function twinOf(url: string, where: Where): string | null {
+  if (!url.startsWith(`${where.site}/`)) return null;
+  const [path, ...rest] = url.slice(where.site.length).split("#");
+  if (!path.endsWith("/") || path.includes("?")) return null;
+  const segments = path.split("/").slice(1, -1);
+  if (segments.includes("")) return null;
+  const root = segments.length <= 1 || (segments.length === 2 && VERSION.test(segments[1]));
+  const hash = rest.length > 0 ? `#${rest.join("#")}` : "";
+  return `${where.site}${root ? `${path}index.md` : `${path.slice(0, -1)}.md`}${hash}`;
 }
 
 // Every page id a sidebar names, in its order.
@@ -242,8 +266,10 @@ function asDestination(url: string): string {
 
 // A page's `.md` twin: its title as a heading, then its source with its HTML comments taken out and
 // its links and images within the build made full addresses on the build's site, a link to another
-// page going to that page's twin, so that an agent holding one twin can follow its links with
-// nothing else.
+// page going to that page's twin, and a full address of a page on the site, in another build,
+// going to that page's twin too (twinOf()), so that an agent holding one twin can follow its links
+// with nothing else and stay in Markdown. An autolink, `<https://...>`, is left as it is, since its
+// address is its text.
 export function twin(page: Page, known: Known, where: Where): string {
   const edits: { start: number; end: number; text: string }[] = [];
   walk(fromMarkdown(page.body) as Node, (node) => {
@@ -261,6 +287,12 @@ export function twin(page: Page, known: Known, where: Where): string {
       if (at === null) return;
       const path = "page" in to ? `${twinPath(to.page)}${to.hash}` : `${to.file}${to.hash}`;
       edits.push({ ...at, text: asDestination(`${where.site}${withBase(path, where)}`) });
+    } else if (linked && node.type !== "image") {
+      const to = twinOf(node.url ?? "", where);
+      if (to === null) return;
+      const at = urlAt(page.body, node);
+      if (at === null) return;
+      edits.push({ ...at, text: asDestination(to) });
     }
   });
   let body = page.body;
